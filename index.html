@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerald Casino 2026 | Master Admin Edition</title>
+    <style>
+        :root {
+            --primary: #2ecc71; --dark: #1a1a1a; --panel: #2d3436; --light: #ecf0f1;
+            --accent: #f1c40f; --danger: #e74c3c; --admin: #9b59b6;
+            --meron: #d63031; --wala: #0984e3;
+        }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--dark); color: white; margin: 0; padding: 0; overflow-x: hidden; padding-bottom: 80px; padding-top: 45px; }
+
+        .running-banner {
+            background: var(--meron); color: white; padding: 10px 0; font-weight: bold; font-size: 0.9rem;
+            position: fixed; top: 0; left: 0; width: 100%; z-index: 11000; overflow: hidden;
+            border-bottom: 2px solid var(--accent); box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            transition: background 0.5s;
+        }
+        .banner-text { display: inline-block; white-space: nowrap; animation: scroll-left 25s linear infinite; padding-left: 100%; }
+        @keyframes scroll-left { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+
+        #loading-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: black; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 12000; }
+        .loader { border: 8px solid #333; border-top: 8px solid var(--accent); border-radius: 50%; width: 60px; height: 60px; animation: spin 1s linear infinite; }
+        
+        #auth-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: flex; justify-content: center; align-items: center; z-index: 1000; }
+        .auth-card { background: var(--panel); padding: 30px; border-radius: 15px; width: 320px; text-align: center; border: 1px solid var(--accent); }
+        .auth-card input { width: 100%; padding: 12px; margin: 10px 0; border-radius: 5px; border: none; box-sizing: border-box; background: #444; color: white; }
+
+        .container { display: none; flex-direction: column; align-items: center; padding: 20px; padding-top: 60px; }
+        .wallet-bar { background: var(--panel); padding: 15px; border-radius: 10px; width: 95%; max-width: 650px; margin-bottom: 25px; text-align: center; border-left: 5px solid var(--accent); position: relative; display: flex; justify-content: space-around; align-items: center;}
+        
+        .refresh-ui-btn { background: var(--primary); color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 0.8rem; }
+
+        .tab-container { display: flex; gap: 5px; margin-bottom: 15px; width: 95%; max-width: 500px; }
+        .tab-btn { flex: 1; padding: 10px; background: #444; border: none; color: white; cursor: pointer; border-radius: 5px; font-weight: bold; }
+        .tab-active { background: var(--accent); color: black; }
+
+        .game-box { background: #2c3e50; width: 95%; max-width: 500px; border-radius: 15px; padding: 20px; border: 2px solid #444; margin-bottom: 25px; text-align: center; position: relative; }
+        .lock-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); border-radius: 13px; z-index: 10; display: none; justify-content: center; align-items: center; color: var(--accent); font-weight: bold; font-size: 1.2rem; }
+
+        .sabong-arena { display: flex; justify-content: space-around; align-items: center; margin: 15px 0; background: #1e272e; padding: 10px; border-radius: 10px; }
+        .cock { font-size: 3rem; transition: transform 0.1s; }
+        .bet-btn-sabong { padding: 12px; width: 45%; font-weight: bold; color: white; border-radius: 5px; border: 2px solid transparent; cursor:pointer; }
+        .btn-meron { background: var(--meron); } .btn-wala { background: var(--wala); }
+        .bet-active { border-color: white !important; transform: scale(1.05); }
+
+        #track { width: 100%; height: 200px; background: #34495e; position: relative; border-radius: 10px; overflow: hidden; border: 2px solid #555; }
+        .marble { width: 20px; height: 20px; border-radius: 50%; position: absolute; left: 10px; transition: left 0.1s linear; color: white; font-size: 10px; display: flex; align-items: center; justify-content: center; }
+
+        #grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
+        .color-tile { height: 60px; border-radius: 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: bold; font-size: 0.7rem; }
+        .die { width: 40px; height: 40px; border-radius: 8px; border: 2px solid white; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; background: #eee; color: #333; }
+
+        #admin-panel { display: none; width: 95%; max-width: 1100px; background: #2c3e50; padding: 20px; border-radius: 10px; margin: 20px auto; border: 2px solid var(--admin); margin-top: 60px; }
+        .req-table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 0.8rem; background: #1a1a1a; }
+        .req-table th, .req-table td { border: 1px solid #444; padding: 10px; text-align: center; }
+        .admin-btn { border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer; color: white; font-weight: bold; margin: 2px; }
+        
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <div class="running-banner" id="top-banner">
+        <div class="banner-text" id="banner-content">
+            ⚠️ Customer support viber / telegram <span style="color:var(--accent)">09198726108</span>
+        </div>
+    </div>
+
+    <div id="loading-screen"><div class="loader"></div><h1 style="color:var(--accent)">GERALD CASINO</h1></div>
+
+    <div id="auth-overlay">
+        <div class="auth-card" id="login-form">
+            <h2 style="color: var(--accent)">Login</h2>
+            <input type="text" id="login-user" placeholder="Username">
+            <input type="password" id="login-pass" placeholder="Password">
+            <button onclick="handleLogin()" style="background: var(--primary); width: 100%; padding: 12px; color: white; border-radius: 5px; font-weight: bold; border:none; cursor:pointer;">LOGIN</button>
+            <div style="margin-top: 15px; font-size: 0.8rem; display: flex; justify-content: space-between;">
+                <span onclick="toggleAuth(false)" style="cursor:pointer; color: var(--light)">New? Register</span>
+                <span onclick="forgotPass()" style="cursor:pointer; color: var(--danger)">Forgot Password?</span>
+            </div>
+        </div>
+        <div class="auth-card" id="register-form" style="display:none">
+            <h2 style="color: var(--primary)">Register</h2>
+            <input type="text" id="reg-user" placeholder="Username">
+            <input type="password" id="reg-pass" placeholder="Password">
+            <button onclick="handleRegister()" style="background: var(--accent); width: 100%; padding: 12px; border-radius: 5px; font-weight: bold; border:none; cursor:pointer;">REGISTER</button>
+            <p onclick="toggleAuth(true)" style="cursor:pointer; font-size: 0.8rem; margin-top: 15px;">Back to Login</p>
+        </div>
+    </div>
+
+    <div id="admin-panel">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--admin); padding-bottom: 10px;">
+            <h2 style="color: var(--accent)">🛡️ Master Admin</h2>
+            <div>
+                <button onclick="softRefresh()" class="refresh-ui-btn" style="margin-right:10px;">🔄 REFRESH DATA</button>
+                <button id="maint-btn" onclick="toggleMaintenance()" style="padding: 10px 15px; border-radius: 5px; border: none; font-weight: bold; cursor: pointer;">MAINTENANCE: OFF</button>
+            </div>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div>
+                <h3 style="color: var(--primary)">📥 Pending Deposits</h3>
+                <table class="req-table">
+                    <thead><tr><th>User</th><th>Amount</th><th>Ref #</th><th>Action</th></tr></thead>
+                    <tbody id="deposit-list"></tbody>
+                </table>
+            </div>
+            <div>
+                <h3 style="color: var(--danger)">📤 Pending Withdrawals</h3>
+                <table class="req-table">
+                    <thead><tr><th>User</th><th>Amount</th><th>GCash #</th><th>Action</th></tr></thead>
+                    <tbody id="withdraw-list"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <h3 style="color: var(--accent); margin-top: 20px;">👥 Player Directory</h3>
+        <table class="req-table">
+            <thead><tr><th>User</th><th>Balance</th><th>Fund Actions</th><th>Password</th><th>Reset Pass</th><th>Status</th></tr></thead>
+            <tbody id="admin-user-list"></tbody>
+        </table>
+        <button onclick="logout()" style="margin-top:20px; background:var(--danger); color:white; padding:10px; width:100%; border:none; cursor:pointer; font-weight:bold;">LOGOUT ADMIN</button>
+    </div>
+
+    <div class="container" id="main-container">
+        <div class="wallet-bar">
+            <div>Player: <b id="display-name" style="color:var(--accent)"></b></div>
+            <div>Balance: <b id="display-balance" style="color:var(--primary)">0</b> HC</div>
+            <button onclick="softRefresh()" class="refresh-ui-btn">🔄</button>
+        </div>
+
+        <div class="tab-container" id="transaction-tabs">
+            <button class="tab-btn tab-active" onclick="showTab('games')">GAMES</button>
+            <button class="tab-btn" onclick="showTab('cashin')">CASH IN</button>
+            <button class="tab-btn" onclick="showTab('cashout')">CASH OUT</button>
+        </div>
+
+        <div id="cashin-section" class="game-box" style="display:none">
+            <h3 style="color:var(--primary)">💰 DEPOSIT HC</h3>
+            <p>Send GCASH to: <br><b style="font-size:1.5rem; color:var(--accent)">09198726108</b></p>
+            <input type="number" id="dep-amount" placeholder="Amount to Cash In">
+            <input type="text" id="dep-ref" placeholder="GCash Reference Number">
+            <button onclick="submitDeposit()" style="background:var(--primary); padding:10px; width:100%; color:white; font-weight:bold; border:none; margin-top:10px;">SUBMIT DEPOSIT</button>
+        </div>
+
+        <div id="cashout-section" class="game-box" style="display:none">
+            <h3 style="color:var(--danger)">💸 WITHDRAW HC</h3>
+            <input type="number" id="out-amount" placeholder="HC Amount to Cash Out">
+            <input type="text" id="out-gcash" placeholder="Your GCash Number">
+            <button onclick="submitWithdraw()" style="background:var(--danger); padding:10px; width:100%; color:white; font-weight:bold; border:none; margin-top:10px;">REQUEST CASHOUT</button>
+        </div>
+
+        <div id="games-section" style="width:100%; display:flex; flex-direction:column; align-items:center;">
+            <div class="game-box" id="gb-sabong">
+                <div class="lock-overlay" id="lock-sabong">BETS CLOSED</div>
+                <h3 style="color:var(--accent)">🐓 E-SABONG (1.9x)</h3>
+                <div class="sabong-arena"><div id="cock-meron" class="cock">🐓</div><div style="font-weight:bold; color:var(--accent)">VS</div><div id="cock-wala" class="cock" style="transform: scaleX(-1);">🐓</div></div>
+                <div style="display:flex; justify-content: space-between; margin-bottom: 10px;">
+                    <button id="btn-meron" class="bet-btn-sabong btn-meron" onclick="selectSabong('meron')">MERON</button>
+                    <button id="btn-wala" class="bet-btn-sabong btn-wala" onclick="selectSabong('wala')">WALA</button>
+                </div>
+                <input type="number" id="sabong-bet" value="10" style="width:100px; padding:8px;">
+                <button onclick="playSabong()" style="background:var(--primary); padding:10px; color:white; width: 100%; border-radius: 5px; font-weight: bold; border:none; margin-top:5px; cursor:pointer;">FIGHT!</button>
+            </div>
+
+            <div class="game-box" id="gb-color">
+                <div class="lock-overlay" id="lock-color">ROLLING...</div>
+                <h3 style="color:var(--accent)">🎲 COLOR GAME</h3>
+                <div style="display:flex; gap:10px; justify-content:center; margin-bottom:15px;">
+                    <div class="die" id="d1">?</div><div class="die" id="d2">?</div><div class="die" id="d3">?</div>
+                </div>
+                <div id="grid"></div>
+                <div style="margin-top:15px;">
+                    <input type="number" id="c-bet" value="10" style="width:80px; padding:8px;">
+                    <button onclick="playColor()" style="background:var(--accent); padding:10px; font-weight: bold; border:none; cursor:pointer;">ROLL</button>
+                    <button onclick="clearBets()" style="background:#555; padding:10px; color:white; border:none; cursor:pointer;">CLEAR</button>
+                </div>
+            </div>
+
+            <div class="game-box" id="gb-marble">
+                <div class="lock-overlay" id="lock-marble">RACING...</div>
+                <h3 style="color:var(--accent)">🏃 MARBLE RACE (3.1x)</h3>
+                <div id="track"></div>
+                <div id="m-select" style="display:flex; gap:5px; justify-content:center; margin: 10px 0;"></div>
+                <input type="number" id="m-bet" value="10" style="width:80px; padding:8px;">
+                <button onclick="startRace()" style="background:var(--primary); padding:10px; color:white; font-weight: bold; border:none; cursor:pointer;">START RACE</button>
+            </div>
+        </div>
+        
+        <button onclick="logout()" style="background:var(--danger); color:white; padding:10px; border:none; border-radius:5px; width:200px; cursor:pointer; margin-top:20px; font-weight:bold;">LOGOUT</button>
+    </div>
+
+    <script>
+        let currentUser = null, balance = 0, isAdmin = false;
+        let selectedSabong = null, selectedM = [], cBets = [0,0,0,0,0,0], activeBet = 0;
+        let gameInterval = null;
+        const colors = ['#e74c3c', '#3498db', '#f1c40f', '#9b59b6', '#2ecc71', '#e67e22'];
+        const cNames = ['RED', 'BLUE', 'YELLOW', 'PURPLE', 'GREEN', 'ORANGE'];
+
+        window.onload = () => { 
+            initColorGame(); initMarbleRace(); startMaintenanceWatcher();
+            setTimeout(() => document.getElementById('loading-screen').style.display = 'none', 1000); 
+        };
+
+        // REFRESH WITHOUT LOGOUT
+        function softRefresh() {
+            document.getElementById('loading-screen').style.display = 'flex';
+            
+            setTimeout(() => {
+                if (isAdmin) {
+                    updateAdmin();
+                } else if (currentUser) {
+                    const data = JSON.parse(localStorage.getItem('user_'+currentUser));
+                    if(data) {
+                        balance = data.balance;
+                        updateUI();
+                    }
+                }
+                document.getElementById('loading-screen').style.display = 'none';
+            }, 800);
+        }
+
+        function logout() {
+            currentUser = null;
+            isAdmin = false;
+            location.reload();
+        }
+
+        function startMaintenanceWatcher() {
+            setInterval(() => {
+                const isMaint = localStorage.getItem('maint_mode') === 'true';
+                applyMaintenanceUI(isMaint);
+                if (isMaint && !isAdmin && currentUser) forceRefundAndLogout();
+            }, 1000);
+        }
+
+        function forceRefundAndLogout() {
+            if (gameInterval) clearInterval(gameInterval);
+            let refundAmount = activeBet + cBets.reduce((a, b) => a + b, 0);
+            if (refundAmount > 0) {
+                balance += refundAmount;
+                updateUI();
+                alert("Server maintenance: game cancelled. Balance refunded.");
+            }
+            logout();
+        }
+
+        function applyMaintenanceUI(isMaint) {
+            const banner = document.getElementById('top-banner');
+            const content = document.getElementById('banner-content');
+            const maintBtn = document.getElementById('maint-btn');
+            const transTabs = document.getElementById('transaction-tabs');
+
+            if(isMaint) {
+                banner.style.background = "var(--admin)";
+                content.innerHTML = "🛠️ SYSTEM UNDER MAINTENANCE - GAMES TEMPORARILY LOCKED 🛠️";
+                if(maintBtn) { maintBtn.innerText = "MAINTENANCE: ON"; maintBtn.style.background = "var(--danger)"; }
+                if(transTabs) transTabs.style.display = "none";
+                document.querySelectorAll('.lock-overlay').forEach(l => {
+                    l.style.display = 'flex';
+                    l.innerText = "SYSTEM MAINTENANCE";
+                });
+            } else {
+                banner.style.background = "var(--meron)";
+                content.innerHTML = '⚠️ Customer support viber / telegram <span style="color:var(--accent)">09198726108</span>';
+                if(maintBtn) { maintBtn.innerText = "MAINTENANCE: OFF"; maintBtn.style.background = "#555"; }
+                if(transTabs) transTabs.style.display = "flex";
+                if(!gameInterval) document.querySelectorAll('.lock-overlay').forEach(l => l.style.display = 'none');
+            }
+        }
+
+        function toggleMaintenance() {
+            const current = localStorage.getItem('maint_mode') === 'true';
+            localStorage.setItem('maint_mode', !current);
+        }
+
+        function handleRegister() { 
+            const u = document.getElementById('reg-user').value.toLowerCase().trim();
+            const p = document.getElementById('reg-pass').value; 
+            if(!u || !p) return; 
+            if(localStorage.getItem('user_'+u)) return alert("Username already exists.");
+            localStorage.setItem('user_'+u, JSON.stringify({username: u, password: p, balance: 0, banned: false})); 
+            alert("Registered! Balance: 0 HC."); 
+            toggleAuth(true); 
+        }
+
+        function handleLogin() {
+            const u = document.getElementById('login-user').value.toLowerCase().trim(), p = document.getElementById('login-pass').value;
+            if(u === 'gerald pogi' && p === '09198726108') {
+                isAdmin = true; document.getElementById('auth-overlay').style.display = 'none';
+                document.getElementById('admin-panel').style.display = 'block'; updateAdmin(); return;
+            }
+            if(localStorage.getItem('maint_mode') === 'true') return alert("System is currently under maintenance.");
+            const data = JSON.parse(localStorage.getItem('user_'+u));
+            if(data && data.password === p) {
+                if(data.banned) return alert("Account Banned!");
+                currentUser = u; balance = data.balance;
+                document.getElementById('auth-overlay').style.display = 'none';
+                document.getElementById('main-container').style.display = 'flex'; updateUI();
+            } else alert("Invalid Credentials");
+        }
+
+        function updateUI() {
+            if(!currentUser) return;
+            document.getElementById('display-name').innerText = currentUser.toUpperCase();
+            document.getElementById('display-balance').innerText = balance;
+            let d = JSON.parse(localStorage.getItem('user_'+currentUser));
+            if(d) { d.balance = balance; localStorage.setItem('user_'+currentUser, JSON.stringify(d)); }
+        }
+
+        function updateAdmin() {
+            const uL = document.getElementById('admin-user-list'), dL = document.getElementById('deposit-list'), wL = document.getElementById('withdraw-list');
+            uL.innerHTML = dL.innerHTML = wL.innerHTML = "";
+            for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if(k.startsWith('user_')) {
+                    const u = JSON.parse(localStorage.getItem(k));
+                    uL.innerHTML += `<tr><td>${u.username}</td><td>${u.balance}</td><td>
+                        <input type="number" id="f-${u.username}" style="width:40px">
+                        <button class="admin-btn" style="background:var(--primary)" onclick="modFund('${u.username}','add')">+</button>
+                        <button class="admin-btn" style="background:var(--danger)" onclick="modFund('${u.username}','sub')">-</button>
+                        </td><td>${u.password}</td><td>
+                        <input type="text" id="pass-${u.username}" style="width:50px">
+                        <button class="admin-btn" style="background:var(--admin)" onclick="resetPass('${u.username}')">SET</button>
+                        </td><td><button class="admin-btn" style="background:#444" onclick="ban('${u.username}')">${u.banned?'UNBAN':'BAN'}</button></td></tr>`;
+                }
+            }
+            const ds = JSON.parse(localStorage.getItem('deposits')) || [];
+            ds.forEach((d, i) => { dL.innerHTML += `<tr><td>${d.user}</td><td>${d.amt}</td><td>${d.ref}</td><td><button class="admin-btn" style="background:var(--primary)" onclick="procD(${i},true)">PAID</button><button class="admin-btn" style="background:var(--danger)" onclick="procD(${i},false)">REJECT</button></td></tr>`; });
+            const ws = JSON.parse(localStorage.getItem('withdrawals')) || [];
+            ws.forEach((w, i) => { wL.innerHTML += `<tr><td>${w.user}</td><td>${w.amt}</td><td>${w.gcash}</td><td><button class="admin-btn" style="background:var(--primary)" onclick="procW(${i},true)">PAID</button><button class="admin-btn" style="background:var(--danger)" onclick="procW(${i},false)">REJECT</button></td></tr>`; });
+        }
+
+        function procD(i, app) {
+            let d = JSON.parse(localStorage.getItem('deposits'));
+            if(app) {
+                let u = JSON.parse(localStorage.getItem('user_'+d[i].user));
+                u.balance += d[i].amt; 
+                localStorage.setItem('user_'+d[i].user, JSON.stringify(u));
+            }
+            d.splice(i,1); localStorage.setItem('deposits', JSON.stringify(d)); updateAdmin();
+        }
+
+        function procW(i, app) {
+            let w = JSON.parse(localStorage.getItem('withdrawals'));
+            if(!app) {
+                let u = JSON.parse(localStorage.getItem('user_'+w[i].user));
+                u.balance += w[i].amt; 
+                localStorage.setItem('user_'+w[i].user, JSON.stringify(u));
+            }
+            w.splice(i,1); localStorage.setItem('withdrawals', JSON.stringify(w)); updateAdmin();
+        }
+
+        function modFund(u, t) { let d = JSON.parse(localStorage.getItem('user_'+u)); const v = parseInt(document.getElementById('f-'+u).value); if(isNaN(v)) return; d.balance = t==='add'?d.balance+v:Math.max(0,d.balance-v); localStorage.setItem('user_'+u, JSON.stringify(d)); updateAdmin(); }
+        function resetPass(u) { let d = JSON.parse(localStorage.getItem('user_'+u)); const p = document.getElementById('pass-'+u).value; if(!p) return; d.password = p; localStorage.setItem('user_'+u, JSON.stringify(d)); updateAdmin(); }
+        function ban(u) { let d = JSON.parse(localStorage.getItem('user_'+u)); d.banned = !d.banned; localStorage.setItem('user_'+u, JSON.stringify(d)); updateAdmin(); }
+        function forgotPass() { alert("Contact customer service: 09198726108"); }
+        function toggleAuth(L) { document.getElementById('login-form').style.display = L?'block':'none'; document.getElementById('register-form').style.display = L?'none':'block'; }
+        
+        function showTab(tab) {
+            document.getElementById('games-section').style.display = tab === 'games' ? 'flex' : 'none';
+            document.getElementById('cashin-section').style.display = tab === 'cashin' ? 'block' : 'none';
+            document.getElementById('cashout-section').style.display = tab === 'cashout' ? 'block' : 'none';
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('tab-active'));
+            if(event) event.target.classList.add('tab-active');
+        }
+
+        function submitDeposit() {
+            const amt = parseInt(document.getElementById('dep-amount').value);
+            const ref = document.getElementById('dep-ref').value;
+            if(!amt || !ref) return alert("Fill all fields");
+            let deps = JSON.parse(localStorage.getItem('deposits')) || [];
+            deps.push({user: currentUser, amt: amt, ref: ref});
+            localStorage.setItem('deposits', JSON.stringify(deps));
+            alert("Deposit submitted!"); showTab('games');
+        }
+
+        function submitWithdraw() {
+            const amt = parseInt(document.getElementById('out-amount').value);
+            const gcash = document.getElementById('out-gcash').value;
+            if(!amt || !gcash) return alert("Fill all fields");
+            if(amt > balance) return alert("Insufficient balance");
+            balance -= amt; updateUI();
+            let outs = JSON.parse(localStorage.getItem('withdrawals')) || [];
+            outs.push({user: currentUser, amt: amt, gcash: gcash});
+            localStorage.setItem('withdrawals', JSON.stringify(outs));
+            alert("Request sent!"); showTab('games');
+        }
+
+        // Game Init & Play functions remain the same as previous logic
+        function initColorGame() { const gr = document.getElementById('grid'); colors.forEach((c, i) => { const ti = document.createElement('div'); ti.className='color-tile'; ti.style.background=c; ti.innerHTML = `<span>${cNames[i]}</span><div id="cb${i}">0</div>`; ti.onclick = () => { const b = parseInt(document.getElementById('c-bet').value); if(balance < (cBets.reduce((a,b)=>a+b,0)+b)) return alert("Low balance"); cBets[i]+=b; document.getElementById('cb'+i).innerText = cBets[i]; }; gr.appendChild(ti); }); }
+        function initMarbleRace() { const ms = document.getElementById('m-select'), tr = document.getElementById('track'); colors.forEach((c, i) => { const mb = document.createElement('div'); mb.style.cssText = `width:20px;height:20px;border-radius:50%;background:${c};cursor:pointer;`; mb.onclick = () => { if(selectedM.includes(i)){selectedM=selectedM.filter(x=>x!==i); mb.style.border="none";} else {selectedM.push(i); mb.style.border="2px solid white";} }; ms.appendChild(mb); const m = document.createElement('div'); m.className='marble'; m.id='m'+i; m.style.cssText=`top:${i*30+10}px;background:${c};`; m.innerText = i+1; tr.appendChild(m); }); }
+        function selectSabong(s) { selectedSabong = s; document.querySelectorAll('.bet-btn-sabong').forEach(b => b.classList.remove('bet-active')); document.getElementById('btn-'+s).classList.add('bet-active'); }
+        function clearBets() { cBets=[0,0,0,0,0,0]; for(let i=0;i<6;i++) if(document.getElementById('cb'+i)) document.getElementById('cb'+i).innerText='0'; }
+        
+        function playSabong() { 
+            const b = parseInt(document.getElementById('sabong-bet').value); 
+            if(!selectedSabong || b > balance || b <= 0) return alert("Check Bet"); 
+            balance -= b; activeBet = b; updateUI(); 
+            document.getElementById('lock-sabong').style.display = 'flex'; 
+            let t = 0; 
+            gameInterval = setInterval(() => { 
+                document.getElementById('cock-meron').style.transform = `translateX(${Math.random()*15}px)`; 
+                document.getElementById('cock-wala').style.transform = `scaleX(-1) translateX(${Math.random()*15}px)`; 
+                if(t++ > 20) { 
+                    clearInterval(gameInterval); gameInterval = null; activeBet = 0; 
+                    const w = Math.random()>0.5?'meron':'wala'; 
+                    if(selectedSabong===w) balance+=Math.floor(b*1.9); 
+                    alert(w.toUpperCase() + " WINS!"); 
+                    if(localStorage.getItem('maint_mode') !== 'true') document.getElementById('lock-sabong').style.display='none'; 
+                    updateUI(); 
+                } 
+            }, 100); 
+        }
+        
+        function playColor() { 
+            const totalBet = cBets.reduce((a,b)=>a+b,0); 
+            if(totalBet > balance || totalBet <= 0) return alert("Check Bet"); 
+            balance -= totalBet; updateUI(); 
+            document.getElementById('lock-color').style.display='flex'; 
+            let c = 0; 
+            gameInterval = setInterval(() => { 
+                const res = [Math.floor(Math.random()*6), Math.floor(Math.random()*6), Math.floor(Math.random()*6)]; 
+                res.forEach((v,i)=>document.getElementById('d'+(i+1)).style.background = colors[v]); 
+                if(c++ > 15) { 
+                    clearInterval(gameInterval); gameInterval = null; 
+                    cBets.forEach((b,i) => { const m = res.filter(x=>x===i).length; if(m>0) balance+=b*(m+1); }); 
+                    if(localStorage.getItem('maint_mode') !== 'true') document.getElementById('lock-color').style.display='none'; 
+                    clearBets(); updateUI(); 
+                } 
+            }, 100); 
+        }
+        
+        function startRace() { 
+            const b = parseInt(document.getElementById('m-bet').value), total = b * selectedM.length; 
+            if(!selectedM.length || total > balance || b <= 0) return alert("Check Bet"); 
+            balance -= total; activeBet = total; updateUI(); 
+            document.getElementById('lock-marble').style.display='flex'; 
+            let p = new Array(6).fill(10); 
+            gameInterval = setInterval(() => { 
+                let winner = -1; 
+                for(let i=0; i<6; i++){ 
+                    p[i]+=Math.random()*10; 
+                    document.getElementById('m'+i).style.left=p[i]+'px'; 
+                    if(p[i]>=450) winner=i; 
+                } 
+                if(winner>-1){ 
+                    clearInterval(gameInterval); gameInterval = null; activeBet = 0; 
+                    if(selectedM.includes(winner)) balance+=Math.floor(b*3.1); 
+                    alert("Color " + (winner+1) + " Wins!"); 
+                    p.forEach((_,i)=>document.getElementById('m'+i).style.left='10px'); 
+                    if(localStorage.getItem('maint_mode') !== 'true') document.getElementById('lock-marble').style.display='none'; 
+                    updateUI(); 
+                } 
+            }, 50); 
+        }
+    </script>
+</body>
+</html>
